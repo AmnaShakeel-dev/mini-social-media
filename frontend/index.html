@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SocialApp</title>
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <i class="fas fa-fire"></i>
+                <h1>SocialApp</h1>
+                <p>Connect with the world</p>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form active">
+                <h2>Welcome Back</h2>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="loginEmail" placeholder="Email" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" />
+                </div>
+                <button class="btn-primary" onclick="handleLogin()">Login</button>
+                <p class="auth-switch">
+                    No account? <span onclick="toggleAuth()">Sign Up</span>
+                </p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form">
+                <h2>Create Account</h2>
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="regUsername" placeholder="Username" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="regEmail" placeholder="Email" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Password" />
+                </div>
+                <button class="btn-primary" onclick="handleRegister()">Sign Up</button>
+                <p class="auth-switch">
+                    Have account? <span onclick="toggleAuth()">Login</span>
+                </p>
+            </div>
+
+            <div id="authError" class="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appScreen" class="app-screen hidden">
+
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="nav-logo">
+                <i class="fas fa-fire"></i>
+                <span>SocialApp</span>
+            </div>
+            <div class="nav-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search users..." />
+                <div id="searchResults" class="search-dropdown"></div>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-btn active" onclick="showPage('feed')" title="Feed">
+                    <i class="fas fa-home"></i>
+                </button>
+                <button class="nav-btn" onclick="showPage('profile')" title="Profile">
+                    <i class="fas fa-user"></i>
+                </button>
+                <button class="nav-btn" onclick="handleLogout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- FEED PAGE -->
+        <div id="feedPage" class="page active">
+            <div class="feed-layout">
+
+                <!-- Left Sidebar -->
+                <aside class="sidebar-left">
+                    <div class="profile-mini" id="sidebarProfile">
+                        <div class="profile-mini-avatar">
+                            <img id="sidebarAvatar"
+                                src="https://ui-avatars.com/api/?name=User&background=6C63FF&color=fff" />
+                        </div>
+                        <h4 id="sidebarUsername">Username</h4>
+                        <p id="sidebarBio">Your bio here</p>
+                        <div class="mini-stats">
+                            <div>
+                                <strong id="sidebarPosts">0</strong>
+                                <span>Posts</span>
+                            </div>
+                            <div>
+                                <strong id="sidebarFollowers">0</strong>
+                                <span>Followers</span>
+                            </div>
+                            <div>
+                                <strong id="sidebarFollowing">0</strong>
+                                <span>Following</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main Feed -->
+                <main class="feed-main">
+                    <!-- Create Post -->
+                    <div class="create-post-card">
+                        <div class="create-post-top">
+                            <img id="createPostAvatar"
+                                src="https://ui-avatars.com/api/?name=User&background=6C63FF&color=fff" />
+                            <textarea id="postContent" placeholder="What's on your mind?" maxlength="500"></textarea>
+                        </div>
+                        <div class="create-post-bottom">
+                            <label class="image-upload-btn">
+                                <i class="fas fa-image"></i> Photo
+                                <input type="file" id="postImage" accept="image/*" hidden />
+                            </label>
+                            <span id="charCount">0/500</span>
+                            <button class="btn-primary small" onclick="createPost()">Post</button>
+                        </div>
+                        <div id="imagePreview" class="image-preview"></div>
+                    </div>
+
+                    <!-- Posts Feed -->
+                    <div id="postsContainer"></div>
+                    <div id="feedLoader" class="loader hidden">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                </main>
+
+                <!-- Right Sidebar -->
+                <aside class="sidebar-right">
+                    <div class="suggestions-card">
+                        <h3>Suggested Users</h3>
+                        <div id="suggestedUsers"></div>
+                    </div>
+                </aside>
+
+            </div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div id="profilePage" class="page hidden">
+            <div class="profile-layout">
+                <div class="profile-header-card">
+                    <div class="profile-cover"></div>
+                    <div class="profile-info">
+                        <div class="profile-avatar-wrap">
+                            <img id="profileAvatar"
+                                src="https://ui-avatars.com/api/?name=User&background=6C63FF&color=fff" />
+                            <label id="avatarUploadLabel" class="avatar-edit-btn hidden">
+                                <i class="fas fa-camera"></i>
+                                <input type="file" id="avatarInput" accept="image/*" hidden />
+                            </label>
+                        </div>
+                        <div class="profile-details">
+                            <h2 id="profileUsername">Username</h2>
+                            <p id="profileBio">Bio here</p>
+                            <div class="profile-stats">
+                                <div><strong id="profilePostsCount">0</strong><span>Posts</span></div>
+                                <div><strong id="profileFollowersCount">0</strong><span>Followers</span></div>
+                                <div><strong id="profileFollowingCount">0</strong><span>Following</span></div>
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <button id="editProfileBtn" class="btn-secondary hidden" onclick="toggleEditProfile()">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </button>
+                            <button id="followBtn" class="btn-primary hidden" onclick="toggleFollow()">
+                                Follow
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Edit Profile Form -->
+                    <div id="editProfileForm" class="edit-form hidden">
+                        <input type="text" id="editUsername" placeholder="Username" />
+                        <textarea id="editBio" placeholder="Bio" maxlength="200"></textarea>
+                        <div class="edit-form-btns">
+                            <button class="btn-primary small" onclick="saveProfile()">Save</button>
+                            <button class="btn-secondary small" onclick="toggleEditProfile()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Posts -->
+                <div id="profilePostsContainer" class="profile-posts-grid"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- POST MODAL -->
+    <div id="postModal" class="modal hidden">
+        <div class="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modalPostContent"></div>
+            <div class="comments-section">
+                <h3>Comments</h3>
+                <div id="commentsContainer"></div>
+                <div class="comment-input">
+                    <input type="text" id="commentInput" placeholder="Write a comment..." />
+                    <button onclick="submitComment()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/posts.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
